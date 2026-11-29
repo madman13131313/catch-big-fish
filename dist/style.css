@@ -115,3 +115,5 @@
     line-height: 1.5;
   }
 }
+
+.photoSlot .fishArt { display: block; width: 76px; height: 38px; object-fit: contain; }
