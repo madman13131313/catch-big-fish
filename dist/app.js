@@ -45,6 +45,7 @@ const tags=c=>[c.shiny?'<span class="badge shiny">异色</span>':'',c.tiny?'<spa
 function fishArt(f,individual){
  const name=(individual?.shiny?'异色 ':'')+esc(f.name);
  if(f.id==='grass'&&!individual?.shiny&&!individual?.tiny&&!individual?.huge)return '<img class="fishArt" src="assets/fish/grass/normal.png" alt="草鱼">';
+ if(f.id==='carp'&&!individual?.shiny&&!individual?.tiny&&!individual?.huge)return '<img class="fishArt" src="assets/fish/carp/normal.png" alt="鲤鱼">';
  if(f.id!=='crucian')return name;
  const category=individual?.shiny?'shiny':individual?.tiny?'tiny':individual?.huge?'huge':'normal';
  const alt=category==='huge'?'极大鲫鱼':category==='tiny'?'极小鲫鱼':name;
