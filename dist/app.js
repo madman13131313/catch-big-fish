@@ -42,6 +42,14 @@ function equipRod(id){
 }
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const tags=c=>[c.shiny?'<span class="badge shiny">异色</span>':'',c.tiny?'<span class="badge special">极小</span>':'',c.huge?'<span class="badge special">极大</span>':'',c.perfect?'<span class="badge special">完美追踪</span>':'',c.newRecord?'<span class="badge special">新尺寸纪录</span>':'',c.double?'<span class="badge">售价 ×2</span>':''].join('');
+const crucianArt='<img class="fishArt" src="assets/fish/crucian/normal.png" alt="鲫鱼">';
+function fishArt(f,individual){
+ if(f.id==='crucian'&&!individual?.shiny&&!individual?.tiny&&!individual?.huge)return crucianArt;
+ return (individual?.shiny?'异色 ':'')+esc(f.name);
+}
+function showCatchPhoto(f,c){
+ $('#resultPhoto').innerHTML=fishArt(f,c);
+}
 function message(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
 function tab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));renderAll();if(id==='play')requestAnimationFrame(draw)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
@@ -53,8 +61,8 @@ function renderAll(){
  $('#zoneLabel').textContent=mode==='idle'&&!pending?'点按抛竿':mode==='playing'?'拖动追鱼':'拖动鱼竿';
  $('#zone').setAttribute('aria-label',mode==='idle'&&!pending?'点按抛竿，拖动调整鱼竿范围':'拖动鱼竿范围追踪鱼影');
  $('#activeEnchants').innerHTML=Object.entries(rod.enchants||{}).filter(([,v])=>v>0).map(([k,v])=>`<span class="badge">${ENCHANTS[k].name} ${v} 次</span>`).join('');
- $('#cards').innerHTML=FISH.map(f=>{const known=state.discovered[f.id],rec=state.records[f.id]||{},first=rec.first,special=Object.entries({tiny:'极小',huge:'极大',shiny:'异色'}).filter(([k])=>rec[k]).map(([k,label])=>`<span class="badge ${k==='shiny'?'shiny':'special'}">${label} · ${k==='shiny'?rec[k].count+' 条':rec[k].size+' cm'}</span>`).join('');const photos=Object.entries({tiny:'极小照',huge:'极大照',shiny:'异色照'}).filter(([k])=>rec[k]).map(([k,label])=>`<span class="photoSlot">${label}</span>`).join('');return `<article class="card ${known?'':'locked'}"><div class="art">${known?esc(f.name):'尚未发现'}</div><strong>${known?esc(f.name):'？？？'}</strong><p>${known?`首次照片：${first?.size??'—'} cm${first?.shiny?' · 异色':''}${first?.tiny?' · 极小':''}${first?.huge?' · 极大':''}<br>累计钓获 ${state.totalCaught[f.id]||0} 条 · 完美追踪 ${rec.perfect||0} 次<br>最小 ${rec.min??'—'} cm · 最大 ${rec.max??'—'} cm`:'从小鱼塘中钓起后揭晓'}</p><div class="photoSlots">${photos}</div><div class="badges">${special}</div></article>`}).join('');
- $('#inventoryList').innerHTML=state.fish.length?state.fish.map(c=>{const f=FISH.find(x=>x.id===c.species);return `<article class="stockitem"><div class="art">${c.shiny?'异色 ':''}${esc(f.name)}</div><div class="itembody"><strong>${esc(f.name)}</strong><small>${c.size} cm · ◉ ${c.price}</small><div class="badges">${tags(c)}</div></div><button class="itemAction" data-sell="${c.id}">出售</button></article>`}).join(''):'<p class="notice">仓库还没有鱼。钓到鱼后可以选择留下或当场出售。</p>';
+ $('#cards').innerHTML=FISH.map(f=>{const known=state.discovered[f.id],rec=state.records[f.id]||{},first=rec.first,special=Object.entries({tiny:'极小',huge:'极大',shiny:'异色'}).filter(([k])=>rec[k]).map(([k,label])=>`<span class="badge ${k==='shiny'?'shiny':'special'}">${label} · ${k==='shiny'?rec[k].count+' 条':rec[k].size+' cm'}</span>`).join('');const photos=Object.entries({tiny:'极小照',huge:'极大照',shiny:'异色照'}).filter(([k])=>rec[k]).map(([k,label])=>`<span class="photoSlot">${label}</span>`).join('');return `<article class="card ${known?'':'locked'}"><div class="art">${known?fishArt(f):'尚未发现'}</div><strong>${known?esc(f.name):'？？？'}</strong><p>${known?`首次照片：${first?.size??'—'} cm${first?.shiny?' · 异色':''}${first?.tiny?' · 极小':''}${first?.huge?' · 极大':''}<br>累计钓获 ${state.totalCaught[f.id]||0} 条 · 完美追踪 ${rec.perfect||0} 次<br>最小 ${rec.min??'—'} cm · 最大 ${rec.max??'—'} cm`:'从小鱼塘中钓起后揭晓'}</p><div class="photoSlots">${photos}</div><div class="badges">${special}</div></article>`}).join('');
+ $('#inventoryList').innerHTML=state.fish.length?state.fish.map(c=>{const f=FISH.find(x=>x.id===c.species);return `<article class="stockitem"><div class="art">${fishArt(f,c)}</div><div class="itembody"><strong>${esc(f.name)}</strong><small>${c.size} cm · ◉ ${c.price}</small><div class="badges">${tags(c)}</div></div><button class="itemAction" data-sell="${c.id}">出售</button></article>`}).join(''):'<p class="notice">仓库还没有鱼。钓到鱼后可以选择留下或当场出售。</p>';
  $('#rods').innerHTML=state.rods.map(r=>{const info=RODS[r.type];return `<div class="roditem ${r.id===state.equipped?'equipped':''}"><div class="itembody"><strong>${info.name}</strong><small>${r.dur===null?'无限耐久':`剩余 ${r.dur} 次`} · 捕获范围 ${Math.round(info.width*100)}%</small><div class="badges">${Object.entries(r.enchants||{}).filter(([,v])=>v>0).map(([k,v])=>`<span class="badge">${ENCHANTS[k].name} ${v} 次</span>`).join('')}</div></div><button class="itemAction" data-equip="${esc(r.id)}" ${r.id===state.equipped?'disabled':''}>${r.id===state.equipped?'使用中':'装备'}</button></div>`}).join('');
  $('#shoplist').innerHTML=Object.entries(RODS).map(([type,r])=>`<article class="shopitem"><h3>${r.name}</h3><p>捕获范围 ${Math.round(r.width*100)}% · ${r.dur===null?'无限耐久':r.dur+' 次耐久'}</p><button data-buy="${type}" ${type==='master'||type==='branch'||state.coins<r.price?'disabled':''}>${type==='master'?'价格 ∞ · 不可购买':type==='branch'?'永久持有':`购买 · ◉ ${r.price}`}</button></article>`).join('');
  $('#enchantList').innerHTML=Object.entries(ENCHANTS).map(([key,e])=>{const remaining=rod.enchants?.[key]||0;return `<article class="shopitem"><h3>${e.name}</h3><p>${e.desc} · ${e.uses} 次抛竿</p><button data-enchant="${key}" ${remaining||state.coins<e.price?'disabled':''}>${remaining?`已附魔 · 剩余 ${remaining} 次`:`附魔当前鱼竿 · ◉ ${e.price}`}</button></article>`}).join('');
@@ -163,7 +171,7 @@ function finish(success){
  if(pending.perfect)pending.price=Math.round(pending.price*1.15);
  state.pendingCatch=pending;recordCatch(pending);
  const f=selected;
- $('#resultPhoto').textContent=(pending.shiny?'异色 ':'')+f.name;
+ showCatchPhoto(f,pending);
  $('#resultTags').innerHTML=tags(pending);
  $('#resultTitle').textContent=f.name;
  const news=state.totalCaught[f.id]===1?'第一次发现！':pending.newRecord?'刷新尺寸纪录！':'';
@@ -189,5 +197,5 @@ if(context?.registerTool){
  register('enchant_fishing_rod','为当前鱼竿购买附魔',{type:{type:'string',enum:['special','rare','double']}},['type'],false,({type})=>{const b=$(`[data-enchant="${type}"]`);if(mode!=='idle'||pending||!b||b.disabled)throw Error('当前不能购买附魔');b.click();return {coins:state.coins,remaining:activeRod().enchants[type]}});
  register('sell_inventory_fish','出售仓库中指定的鱼',{fishId:{type:'string'}},['fishId'],false,({fishId})=>{if(!state.fish.some(c=>c.id===fishId))throw Error('鱼不在仓库');const b=Array.from(document.querySelectorAll('[data-sell]')).find(x=>x.dataset.sell===fishId);b.click();return {coins:state.coins,fishInInventory:state.fish.length}});
 }
-renderAll();draw();if(pending){const f=FISH.find(x=>x.id===pending.species);if(f){$('#resultPhoto').textContent=(pending.shiny?'异色 ':'')+f.name;$('#resultTags').innerHTML=tags(pending);$('#resultTitle').textContent=f.name;$('#resultText').textContent=`${pending.size} cm · 请选择放入仓库或出售。`;$('#resultPrice').textContent=pending.price;$('#overlay').classList.add('open');$('.result').classList.add('open')}}
+renderAll();draw();if(pending){const f=FISH.find(x=>x.id===pending.species);if(f){showCatchPhoto(f,pending);$('#resultTags').innerHTML=tags(pending);$('#resultTitle').textContent=f.name;$('#resultText').textContent=`${pending.size} cm · 请选择放入仓库或出售。`;$('#resultPrice').textContent=pending.price;$('#overlay').classList.add('open');$('.result').classList.add('open')}}
 })();
