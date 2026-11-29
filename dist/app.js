@@ -44,6 +44,7 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const tags=c=>[c.shiny?'<span class="badge shiny">异色</span>':'',c.tiny?'<span class="badge special">极小</span>':'',c.huge?'<span class="badge special">极大</span>':'',c.perfect?'<span class="badge special">完美追踪</span>':'',c.newRecord?'<span class="badge special">新尺寸纪录</span>':'',c.double?'<span class="badge">售价 ×2</span>':''].join('');
 function fishArt(f,individual){
  const name=(individual?.shiny?'异色 ':'')+esc(f.name);
+ if(f.id==='grass'&&!individual?.shiny&&!individual?.tiny&&!individual?.huge)return '<img class="fishArt" src="assets/fish/grass/normal.png" alt="草鱼">';
  if(f.id!=='crucian')return name;
  const category=individual?.shiny?'shiny':individual?.tiny?'tiny':individual?.huge?'huge':'normal';
  const alt=category==='huge'?'极大鲫鱼':category==='tiny'?'极小鲫鱼':name;
