@@ -54,8 +54,30 @@ function recordPhoto(f,category,label){
  const image=f.id==='crucian'&&category==='shiny'?fishArt(f,{shiny:true}):'';
  return `<span class="photoSlot">${image}${label}</span>`;
 }
-function showCatchPhoto(f,c){
+const validRecordSize=size=>Number.isFinite(size)&&size>0;
+function sizeRecordBreak(size,record){
+ if(validRecordSize(record?.min)&&size<record.min)return {direction:'min',previousSize:record.min};
+ if(validRecordSize(record?.max)&&size>record.max)return {direction:'max',previousSize:record.max};
+ return null;
+}
+function sizeRecordText(c){
+ if(!c.newRecord)return '';
+ const {direction,previousSize}=c.sizeRecord||{};
+ if(validRecordSize(previousSize)){
+   if(direction==='max')return `最大纪录 · 原 ${previousSize}\u00a0cm`;
+   if(direction==='min')return `最小纪录 · 原 ${previousSize}\u00a0cm`;
+ }
+ return '新尺寸纪录';
+}
+function showCatchResult(f,c){
  $('#resultPhoto').innerHTML=fishArt(f,c);
+ $('#resultTags').innerHTML=tags(c);
+ $('#resultTitle').textContent=f.name;
+ const news=sizeRecordText(c)||(state.totalCaught[f.id]===1?'第一次发现！':'');
+ const details=[`${c.size}\u00a0cm`,news].filter(Boolean).join(' · ');
+ $('#resultText').textContent=details+(c.perfect?' 完美追踪，售价增加 15%。':'');
+ $('#resultPrice').textContent=c.price;
+ $('#overlay').classList.add('open');$('.result').classList.add('open');
 }
 function message(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
 function tab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));renderAll();if(id==='play')requestAnimationFrame(draw)}
@@ -172,19 +194,14 @@ function finish(success){
  mode='idle';$('#target').classList.remove('visible','emerging');$('#ripples').classList.remove('visible');$('#phase').textContent='等待抛竿';
  if(!success){$('#status').textContent='鱼逃走了。点击继续钓鱼重新抛竿。';selected=null;renderAll();draw();$('#escapeText').textContent=firstContact?'鱼影脱离捕获范围，进度归零后没能及时追回。':'鱼影始终没有进入捕获范围，这次没能钓到鱼。';$('#escapeOverlay').classList.add('open');$('.shell').inert=true;$('#escapeContinue').focus();return}
  pending=selected.catch;
- const old=state.records[pending.species];
- pending.newRecord=!!old&&(pending.size<old.min||pending.size>old.max);
+ const sizeRecord=sizeRecordBreak(pending.size,state.records[pending.species]);
+ pending.newRecord=!!sizeRecord;
+ if(sizeRecord)pending.sizeRecord=sizeRecord;
  pending.perfect=flawless&&selected.width<1;
  if(pending.perfect)pending.price=Math.round(pending.price*1.15);
  state.pendingCatch=pending;recordCatch(pending);
  const f=selected;
- showCatchPhoto(f,pending);
- $('#resultTags').innerHTML=tags(pending);
- $('#resultTitle').textContent=f.name;
- const news=state.totalCaught[f.id]===1?'第一次发现！':pending.newRecord?'刷新尺寸纪录！':'';
- $('#resultText').textContent=`${pending.size} cm · ${news}${pending.perfect?' 完美追踪，售价增加 15%。':''}`;
- $('#resultPrice').textContent=pending.price;
- $('#overlay').classList.add('open');$('.result').classList.add('open');
+ showCatchResult(f,pending);
  $('#status').textContent=`钓上了${f.name}！请选择入仓或出售。`;selected=null;renderAll();draw();
 }
 function decide(keep){if(!pending)return;const c=pending,f=FISH.find(x=>x.id===c.species);if(keep){state.fish.unshift(c);message(`${f.name}放入仓库`)}else{state.coins+=c.price;message(`${f.name}已出售，获得 ${c.price} 金币`)}pending=null;state.pendingCatch=null;$('#overlay').classList.remove('open');$('.result').classList.remove('open');$('#status').textContent='准备好就再抛一竿。';renderAll()}
@@ -204,5 +221,9 @@ if(context?.registerTool){
  register('enchant_fishing_rod','为当前鱼竿购买附魔',{type:{type:'string',enum:['special','rare','double']}},['type'],false,({type})=>{const b=$(`[data-enchant="${type}"]`);if(mode!=='idle'||pending||!b||b.disabled)throw Error('当前不能购买附魔');b.click();return {coins:state.coins,remaining:activeRod().enchants[type]}});
  register('sell_inventory_fish','出售仓库中指定的鱼',{fishId:{type:'string'}},['fishId'],false,({fishId})=>{if(!state.fish.some(c=>c.id===fishId))throw Error('鱼不在仓库');const b=Array.from(document.querySelectorAll('[data-sell]')).find(x=>x.dataset.sell===fishId);b.click();return {coins:state.coins,fishInInventory:state.fish.length}});
 }
-renderAll();draw();if(pending){const f=FISH.find(x=>x.id===pending.species);if(f){showCatchPhoto(f,pending);$('#resultTags').innerHTML=tags(pending);$('#resultTitle').textContent=f.name;$('#resultText').textContent=`${pending.size} cm · 请选择放入仓库或出售。`;$('#resultPrice').textContent=pending.price;$('#overlay').classList.add('open');$('.result').classList.add('open')}}
+renderAll();draw();
+if(pending){
+ const f=FISH.find(x=>x.id===pending.species);
+ if(f)showCatchResult(f,pending);
+}
 })();
