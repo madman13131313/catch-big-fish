@@ -30,3 +30,88 @@
 .stockitem .fishArt{max-height:68px;padding:6px}
 #resultPhoto{display:grid;place-items:center;width:100%;height:100%;min-width:0}
 .photo .fishArt{display:block;width:100%;height:100%;max-height:188px;object-fit:contain;padding:16px}
+
+.water {
+  background-image: url("assets/pond/background.webp"), linear-gradient(180deg, #b8ddd5, #327b93);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.water::before { content: none; }
+.waterlabel, .waterlabel span { color: #173e43; }
+.waterMeter .meterrow { color: #173e43; text-shadow: 0 0 4px #f6f3df; }
+.zone {
+  border-color: #fff1ab;
+  background: #fbe98d60;
+  box-shadow: inset 0 0 0 1px #4b492a, 0 0 0 1px #4b492a;
+}
+.fish { background: #193c48; }
+.shore {
+  background: #243f3be8;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+
+.mobileFishingGuide { display: none; }
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .shell:has(#play.active) {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .shell:has(#play.active) .tabs { margin: 0; }
+  .shell:has(#play.active) footer { display: none; }
+  #play, #play .game { height: 100%; }
+  #play .game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 4px;
+    align-items: stretch;
+    position: relative;
+  }
+  #play .water { height: 100%; min-height: 0; box-shadow: none; }
+  #play .shore { display: none; }
+  #play .panel {
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  #play .panel > :not(.status) { display: none; }
+  #play .panel .status {
+    min-height: 0;
+    margin: 0;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+  .mobileFishingGuide {
+    display: block;
+    position: absolute;
+    z-index: 5;
+    top: 10px;
+    right: 10px;
+    max-width: calc(100% - 20px);
+  }
+  .mobileFishingGuide summary {
+    justify-self: end;
+    padding: 8px 10px;
+    border: 1px solid #93aba0;
+    border-radius: 10px;
+    background: #f9fcf5;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mobileFishingGuide p {
+    max-width: 29ch;
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    border: 1px solid #93aba0;
+    border-radius: 10px;
+    background: #f9fcf5;
+    line-height: 1.5;
+  }
+}
