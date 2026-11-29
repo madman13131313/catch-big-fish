@@ -117,3 +117,7 @@
 }
 
 .photoSlot .fishArt { display: block; width: 76px; height: 38px; object-fit: contain; }
+
+/* Keep the full dragon illustration visible in the fish guide. */
+#cards .card:has(img[src$="/absurd/normal.png"]) { grid-column: span 2; }
+#cards .fishArt[src$="/absurd/normal.png"] { object-view-box: inset(16% 0); }

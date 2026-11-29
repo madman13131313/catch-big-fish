@@ -46,7 +46,7 @@ function fishArt(f,individual){
  const name=(individual?.shiny?'异色 ':'')+esc(f.name);
  if(f.id==='grass'&&!individual?.shiny&&!individual?.tiny&&!individual?.huge)return '<img class="fishArt" src="assets/fish/grass/normal.png" alt="草鱼">';
  if(f.id==='carp'&&!individual?.shiny&&!individual?.tiny&&!individual?.huge)return '<img class="fishArt" src="assets/fish/carp/normal.png" alt="鲤鱼">';
- if((f.id==='loach'||f.id==='snakehead')&&!individual?.shiny&&!individual?.tiny&&!individual?.huge){
+ if((f.id==='loach'||f.id==='snakehead'||f.id==='koi'||f.id==='absurd')&&!individual?.shiny&&!individual?.tiny&&!individual?.huge){
    return `<img class="fishArt" src="assets/fish/${f.id}/normal.png" alt="${esc(f.name)}">`;
  }
  if(f.id!=='crucian')return name;
