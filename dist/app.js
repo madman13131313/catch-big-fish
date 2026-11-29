@@ -44,14 +44,13 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const tags=c=>[c.shiny?'<span class="badge shiny">异色</span>':'',c.tiny?'<span class="badge special">极小</span>':'',c.huge?'<span class="badge special">极大</span>':'',c.perfect?'<span class="badge special">完美追踪</span>':'',c.newRecord?'<span class="badge special">新尺寸纪录</span>':'',c.double?'<span class="badge">售价 ×2</span>':''].join('');
 function fishArt(f,individual){
  const name=(individual?.shiny?'异色 ':'')+esc(f.name);
- if(f.id==='crucian'){
-   if(individual?.shiny)return '<img class="fishArt" src="assets/fish/crucian/shiny.png" alt="异色鲫鱼">';
-   if(!individual?.tiny&&!individual?.huge)return '<img class="fishArt" src="assets/fish/crucian/normal.png" alt="鲫鱼">';
- }
- return name;
+ if(f.id!=='crucian')return name;
+ const category=individual?.shiny?'shiny':individual?.tiny?'tiny':individual?.huge?'huge':'normal';
+ const alt=category==='huge'?'极大鲫鱼':category==='tiny'?'极小鲫鱼':name;
+ return `<img class="fishArt" src="assets/fish/crucian/${category}.png" alt="${alt}">`;
 }
 function recordPhoto(f,category,label){
- const image=f.id==='crucian'&&category==='shiny'?fishArt(f,{shiny:true}):'';
+ const image=f.id==='crucian'?fishArt(f,{[category]:true}):'';
  return `<span class="photoSlot">${image}${label}</span>`;
 }
 const validRecordSize=size=>Number.isFinite(size)&&size>0;
